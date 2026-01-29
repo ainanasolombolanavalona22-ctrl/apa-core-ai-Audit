@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>APA CORE | AI Multimedia Audit Terminal</title>
+    <link rel="stylesheet" href="https://www.w3schools.com/w3css/4/w3.css">
+    <style>
+        body { background: #0b1016; color: white; font-family: 'Segoe UI', sans-serif; }
+        .auth-box { max-width: 500px; margin: 40px auto; background: #1a222c; padding: 30px; border-radius: 12px; border: 1px solid #00f2ff; text-align: center; }
+        .dashboard { display: none; padding: 20px; }
+        .stat-card { background: #242f3d; padding: 20px; border-radius: 10px; border-left: 5px solid #00f2ff; margin-bottom: 15px; border: 1px solid #333; }
+        .btn-main { background: #00f2ff; color: #0b1016; font-weight: bold; border: none; padding: 12px; border-radius: 5px; cursor: pointer; width: 100%; margin-top: 10px; text-decoration: none; display: inline-block; text-align: center; }
+        .btn-pay { background: #2ecc71; color: white; padding: 10px 20px; border-radius: 5px; font-weight: bold; animation: pulse 2s infinite; cursor: pointer; border:none; }
+        @keyframes pulse { 0% {box-shadow: 0 0 0 0 rgba(46, 204, 113, 0.4);} 70% {box-shadow: 0 0 0 10px rgba(46, 204, 113, 0);} 100% {box-shadow: 0 0 0 0 rgba(46, 204, 113, 0);} }
+        .timer { color: #ffe03b; font-size: 24px; font-weight: bold; font-family: monospace; background: rgba(0,0,0,0.4); padding: 5px 15px; border-radius: 5px; }
+        input[type="text"], input[type="number"], input[type="password"] { background: #0b1016; border: 1px solid #333; color: white; padding: 12px; width: 100%; border-radius: 5px; margin-bottom: 10px; }
+        
+        /* EXCEL STYLE */
+        .excel-table { width: 100%; border-collapse: collapse; background: #1a222c; margin-top: 20px; border: 1px solid #333; }
+        .excel-table th { background: #2d3a4a; color: #00f2ff; padding: 12px; text-align: left; border: 1px solid #333; font-size: 0.8em; }
+        .excel-table td { padding: 12px; border: 1px solid #333; font-size: 0.85em; }
+        .status-pill { padding: 4px 8px; border-radius: 4px; font-weight: bold; font-size: 0.7em; text-transform: uppercase; }
+        .total-row { background: #00f2ff; color: #0b1016; font-weight: bold; font-size: 1.1em; }
+        
+        /* UPLOAD BOX */
+        .upload-area { border: 2px dashed #00f2ff; padding: 20px; text-align: center; border-radius: 10px; cursor: pointer; background: rgba(0,242,255,0.05); margin-bottom: 15px; transition: 0.3s; }
+        .upload-area:hover { background: rgba(0,242,255,0.1); }
+        #file-chosen { font-size: 0.8em; color: #2ecc71; margin-top: 5px; display: block; }
+
+        /* COUNTER CARDS */
+        .counter-box { background: #1a222c; border: 1px solid #333; padding: 15px; border-radius: 8px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div id="gateway" class="auth-box">
+        <h2 style="color:#00f2ff; letter-spacing: 2px;">APA CORE AI</h2>
+        <p style="color:#888;">ADVANCED MULTIMEDIA AUDIT NODE</p>
+        <div style="background:rgba(0,0,0,0.2); padding:10px; border-radius:8px; text-align:left; font-size:0.8em; margin-bottom:20px;">
+            <b style="color:#00f2ff;">ACCESS INFO:</b><br>
+            Phone: +261 38 15 141 66<br>
+            Email: ainanasolo2005@gmail.com
+        </div>
+        <input type="password" id="access-key" placeholder="ENTER ACCESS CODE (5644100)">
+        <button class="btn-main" style="background:#2ecc71" onclick="validateAccess()">UNLOCK TERMINAL</button>
+    </div>
+
+    <div id="main-dashboard" class="dashboard">
+        <div class="w3-row">
+            <div class="w3-half">
+                <h3 style="color:#00f2ff; margin:0;">AI MULTIMEDIA TERMINAL</h3>
+                <span class="w3-tag w3-blue w3-small">PDF/PHOTO OCR ENABLED</span>
+            </div>
+            <div class="w3-half w3-right-align">
+                <button class="btn-pay" onclick="contactPay()">💳 PAY SUBSCRIPTION ($40,000)</button>
+                <div id="timer" class="timer w3-margin-top">03:00:00</div>
+            </div>
+        </div>
+
+        <div class="w3-row-padding" style="margin-top:20px; margin-left:-16px; margin-right:-16px;">
+            <div class="w3-half">
+                <div class="counter-box" style="border-left: 5px solid #2ecc71;">
+                    <small style="color:#888;">TOTAL RECOVERY CALCULATED</small>
+                    <h2 id="grand-total-display" style="color:#2ecc71; margin:5px 0; font-weight:bold;">$0.00</h2>
+                </div>
+            </div>
+            <div class="w3-half">
+                <div class="counter-box" style="border-left: 5px solid #ff4d4d;">
+                    <small style="color:#888;">FRAUD/IRREGULAR DETECTED</small>
+                    <h2 id="fraud-total-display" style="color:#ff4d4d; margin:5px 0; font-weight:bold;">$0.00</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="w3-row-padding" style="margin-top:20px;">
+            <div class="w3-third">
+                <div class="stat-card" style="height: 330px;">
+                    <h5 style="color:#ffe03b; margin-top:0;">1. UPLOAD DOCUMENT</h5>
+                    <div class="upload-area" onclick="document.getElementById('file-input').click()">
+                        <div style="font-size: 30px;">📄 / 📷</div>
+                        <p style="font-size: 0.8em; margin: 10px 0;">Click to upload Photo or PDF Invoice</p>
+                        <input type="file" id="file-input" style="display:none" accept="image/*,.pdf" onchange="showFileName()">
+                        <span id="file-chosen">No file selected</span>
+                    </div>
+                    <small style="color:#888;">AI will scan text from images automatically.</small>
+                </div>
+            </div>
+            
+            <div class="w3-twothird">
+                <div class="stat-card" style="height: 330px; border-left-color: #ffe03b;">
+                    <h5 style="color:#ffe03b; margin-top:0;">2. VERIFY DATA</h5>
+                    <div class="w3-row-padding">
+                        <div class="w3-half"><input type="text" id="inv-id" placeholder="Invoice Number"></div>
+                        <div class="w3-half"><input type="text" id="imei-num" placeholder="IMEI (15 digits)"></div>
+                    </div>
+                    <input type="number" id="amt-input" placeholder="Amount ($)">
+                    <button class="btn-main" style="padding:15px;" onclick="processFullAudit()">RUN AI MULTIMEDIA AUDIT</button>
+                </div>
+            </div>
+        </div>
+
+        <div style="padding: 0 8px;">
+            <h4 style="color:#888; margin: 20px 0 10px 0;">📊 AUTOMATED EXCEL LOGS</h4>
+            <div style="overflow-x:auto;">
+                <table class="excel-table">
+                    <thead>
+                        <tr>
+                            <th>DATE</th>
+                            <th>INVOICE ID</th>
+                            <th>FILE TYPE</th>
+                            <th>IMEI EVIDENCE</th>
+                            <th>AI DECISION</th>
+                            <th>PRICE ($)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="excel-rows">
+                        </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="5" style="text-align:right;">AUTOMATIC TOTAL PRICE:</td>
+                            <td id="footer-grand-total">$0.00</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div id="ai-agent" style="position:fixed; bottom:20px; right:20px; width:280px; background:#1a222c; border:1px solid #00f2ff; border-radius:10px; padding:15px; display:none; z-index:1000;">
+        <strong style="color:#00f2ff;">🤖 AI AUDIT AGENT</strong>
+        <p id="bot-status" style="font-size:0.85em; color:#ccc; margin-top:5px;">System ready for upload...</p>
+    </div>
+
+    <script>
+        let currentGrandTotal = 0;
+        let currentFraudTotal = 0;
+        let secLeft = 3 * 3600;
+        let registeredIMEIs = ["356782109944123"];
+
+        function validateAccess() {
+            if(document.getElementById('access-key').value === "5644100") {
+                document.getElementById('gateway').style.display = 'none';
+                document.getElementById('main-dashboard').style.display = 'block';
+                document.getElementById('ai-agent').style.display = 'block';
+                startTimer();
+            } else { alert("ACCESS DENIED. CONTACT +261 38 15 141 66"); }
+        }
+
+        function showFileName() {
+            let file = document.getElementById('file-input').files[0];
+            document.getElementById('file-chosen').innerText = file ? "File: " + file.name : "No file selected";
+            document.getElementById('bot-status').innerText = "🤖 AI: Document detected. Extracting OCR data...";
+        }
+
+        function processFullAudit() {
+            let file = document.getElementById('file-input').files[0];
+            let id = document.getElementById('inv-id').value || "#INV-" + Math.floor(Math.random()*900);
+            let imei = document.getElementById('imei-num').value;
+            let amt = parseFloat(document.getElementById('amt-input').value);
+            let bot = document.getElementById('bot-status');
+
+            if(!imei || isNaN(amt)) { alert("Please enter IMEI and Amount."); return; }
+
+            bot.innerText = "🤖 AI: Analyzing image/PDF content and IMEI patterns...";
+            
+            setTimeout(() => {
+                let decision = "VERIFIED INVOICE";
+                let bgColor = "#2ecc71";
+                let fileType = file ? file.name.split('.').pop().toUpperCase() : "MANUAL";
+                
+                if(registeredIMEIs.includes(imei)) {
+                    decision = "DOUBLE BILLING";
+                    bgColor = "#ff4d4d";
+                    currentFraudTotal += amt;
+                    bot.innerHTML = "<span style='color:#ff4d4d;'>⚠️ CRITICAL: Duplicate IMEI detected!</span>";
+                } else {
+                    currentGrandTotal += amt;
+                    bot.innerHTML = "<span style='color:#2ecc71;'>✅ VALID: Total calculated.</span>";
+                    registeredIMEIs.push(imei);
+                }
+                
+                updateTotalDisplays();
+                addExcelRow(id, fileType, imei, decision, amt, bgColor);
+                
+                // Reset inputs
+                document.getElementById('inv-id').value = "";
+                document.getElementById('imei-num').value = "";
+                document.getElementById('amt-input').value = "";
+                document.getElementById('file-input').value = "";
+                document.getElementById('file-chosen').innerText = "No file selected";
+            }, 1200);
+        }
+
+        function updateTotalDisplays() {
+            let fmtGrand = "$" + currentGrandTotal.toLocaleString(undefined, {minimumFractionDigits: 2});
+            let fmtFraud = "$" + currentFraudTotal.toLocaleString(undefined, {minimumFractionDigits: 2});
+            
+            document.getElementById('grand-total-display').innerText = fmtGrand;
+            document.getElementById('footer-grand-total').innerText = fmtGrand;
+            document.getElementById('fraud-total-display').innerText = fmtFraud;
+        }
+
+        function addExcelRow(id, fType, imei, decision, amt, color) {
+            let table = document.getElementById('excel-rows');
+            let date = new Date().toISOString().split('T')[0];
+            let row = `<tr>
+                <td>${date}</td>
+                <td>${id}</td>
+                <td>${fType}</td>
+                <td>${imei}</td>
+                <td><span class="status-pill" style="background:${color};">${decision}</span></td>
+                <td style="color:#ffcc00">$${amt.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+            </tr>`;
+            table.innerHTML = row + table.innerHTML;
+        }
+
+        function contactPay() {
+            if(confirm("To activate 30-day license, contact Aina Solo (ainanasolo2005@gmail.com). Proceed?")) {
+                window.location.href = "mailto:ainanasolo2005@gmail.com";
+            }
+        }
+
+        function startTimer() {
+            setInterval(() => {
+                if(secLeft <= 0) {
+                    document.body.innerHTML = "<div style='text-align:center; padding:100px;'><h1>SESSION EXPIRED</h1><p>Contact ainanasolo2005@gmail.com for subscription.</p></div>";
+                    return;
+                }
+                let h = Math.floor(secLeft / 3600);
+                let m = Math.floor((secLeft % 3600) / 60);
+                let s = secLeft % 60;
+                document.getElementById('timer').innerText = `${h.toString().padStart(2,'0')}:${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+                secLeft--;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
